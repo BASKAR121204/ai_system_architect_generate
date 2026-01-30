@@ -67,46 +67,56 @@ function App() {
   };
 
   return (
-    <div className="app-container">
-      <header className="app-header">
-        <h1>AI Architect Pro</h1>
-        <div className="upload-wrapper">
-          <input type="file" accept=".pdf,.txt,.docx" onChange={handleFileUpload} id="srs-upload" hidden />
-          <label htmlFor="srs-upload" className="upload-btn">
-            {loading ? "Architecting..." : "Upload SRS (PDF/DOCX/TXT)"}
-          </label>
-        </div>
-      </header>
-      <main className="canvas-area">
-        <FlowCanvas nodes={nodes} edges={edges} />
-      </main>
-    </div>
-  );
-  <ReactFlow 
-  nodes={nodes} 
-  edges={edges} 
-  onNodesChange={onNodesChange} 
-  onEdgesChange={onEdgesChange} 
-  fitView
- >
-  <Background variant="dots" gap={12} size={1} />
-  <Controls />
-  <MiniMap 
-    nodeColor={n => {
-      // Professional touch: color the minimap dots based on node type
-      if (n.type === 'database') return '#10b981'; // Green
-      if (n.type === 'frontend') return '#3b82f6'; // Blue
-      return '#d1d5db'; // Default grey
-    }}
-    maskColor="rgba(243, 244, 246, 0.7)" // Styling the "view" area
-    style={{ height: 120 }}
-    zoomable
-    pannable
-  />
-  <Panel position="top-right">
-    {nodes.length > 0 && <button onClick={onDownload} className="download-btn">Download PNG</button>}
-  </Panel>
- </ReactFlow>
+  <div className="app-container">
+    <header className="app-header">
+      <h1>AI Architect Pro</h1>
+
+      <div className="upload-wrapper">
+        <input
+          type="file"
+          accept=".pdf,.txt,.docx"
+          onChange={handleFileUpload}
+          id="srs-upload"
+          hidden
+        />
+        <label htmlFor="srs-upload" className="upload-btn">
+          {loading ? "Architecting..." : "Upload SRS (PDF/DOCX/TXT)"}
+        </label>
+      </div>
+    </header>
+
+    <main className="canvas-area">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        fitView
+      >
+        <Background variant="dots" gap={12} size={1} />
+        <Controls />
+
+        <MiniMap
+          nodeColor={(n) => {
+            if (n.type === 'database') return '#10b981';
+            if (n.type === 'frontend') return '#3b82f6';
+            return '#d1d5db';
+          }}
+          maskColor="rgba(243, 244, 246, 0.7)"
+          style={{ height: 120 }}
+          zoomable
+          pannable
+        />
+
+        <Panel position="top-right">
+          {nodes.length > 0 && (
+            <button className="download-btn">
+              Download PNG
+            </button>
+          )}
+        </Panel>
+      </ReactFlow>
+    </main>
+  </div>
+);
 }
 
 
