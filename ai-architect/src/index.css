@@ -1,56 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0f172a;
+  --color-surface: #1e293b;
+  --color-primary: #3b82f6;
+  --color-secondary: #8b5cf6;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
 :root {
-  --primary: #4f46e5;
-  --dark: #1e1e1e;
+  --bg-dots: #334155;
 }
 
-.app-container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  background-color: #f3f4f6;
+body {
+  @apply bg-background text-slate-100 font-sans overflow-hidden antialiased min-h-screen w-full bg-no-repeat bg-cover;
+  background-image:
+    radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+    radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
 }
 
-.app-header {
-  background: var(--dark);
-  color: white;
-  padding: 1rem 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+/* React Flow Customization */
+.react-flow__node {
+  @apply rounded-xl border border-slate-600 shadow-xl transition-all duration-300;
 }
 
-.upload-btn {
-  background: var(--primary);
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-weight: bold;
+/* React Flow internal classes usually don't need !important if we target them correctly, 
+   but if we must override, use ! prefix in util */
+
+.react-flow__edge-path {
+  stroke: #ffffff !important;
+  /* White for visibility */
+  stroke-width: 2 !important;
 }
 
-.canvas-area {
-  flex-grow: 1;
-  position: relative;
+.react-flow__controls {
+  @apply !bg-surface !border !border-white/10 !shadow-lg !rounded-lg !overflow-hidden;
 }
 
-.loader-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  z-index: 10;
+.react-flow__controls-button {
+  @apply !bg-surface !text-slate-200 !border-b !border-white/10;
 }
 
-.spinner {
-  border: 4px solid rgba(0,0,0,0.1);
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border-left-color: var(--primary);
-  animation: spin 1s linear infinite;
-  margin: 0 auto 10px;
+.react-flow__controls-button:hover {
+  @apply !bg-slate-700;
+}
+
+.react-flow__minimap {
+  @apply !bg-surface !border !border-white/10 !rounded-xl;
+}
+
+/* Custom Glass Utilities */
+.glass {
+  @apply bg-slate-900/70 backdrop-blur-xl border border-white/10 shadow-2xl;
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
