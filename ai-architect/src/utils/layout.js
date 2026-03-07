@@ -1,7 +1,7 @@
 import dagre from 'dagre';
 
-const nodeWidth = 220; // Slightly wider for better text fit
-const nodeHeight = 60;
+const nodeWidth = 280; 
+const nodeHeight = 150;
 
 export const getLayoutedElements = (nodes, edges, direction = 'LR') => { // Default to Left-Right for roadmap
   const dagreGraph = new dagre.graphlib.Graph();
@@ -11,8 +11,8 @@ export const getLayoutedElements = (nodes, edges, direction = 'LR') => { // Defa
   dagreGraph.setGraph({
     rankdir: direction,
     align: 'DL', // Alignment for cleaner look
-    nodesep: 80, // Horizontal separation
-    ranksep: 100 // Vertical separation (layers)
+    nodesep: 100, // Horizontal separation
+    ranksep: 120 // Vertical separation (layers)
   });
 
   nodes.forEach((node) => {

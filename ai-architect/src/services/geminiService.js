@@ -56,9 +56,77 @@ export async function chatWithNodeContext(node, history, message) {
     
     User Question: ${message}
     
-    Provide a helpful, detailed answer. Include code snippets if asked. Keep formatting clean.
+    Provide a helpful, VERY SHORT, and CONCISE answer. Do NOT give long, crowded replies. Use proper Markdown formatting. Include code snippets only if absolutely necessary.
     `;
 
   const result = await chatModel.generateContent(context);
   return result.response.text();
+}
+
+export async function generateDesignMapFromPrompt(userPrompt) {
+  const prompt = `
+    You are an expert Senior Technical Project Manager and Architect. 
+    Analyze this user request and generate a **Project Implementation Roadmap**.
+    
+    User Request: ${userPrompt}
+    
+    The goal is to visualize the **start-to-finish lifecycle** of building this project.
+    
+    Return STRICT JSON format ONLY. 
+    Structure: { "nodes": [], "edges": [] }
+    
+    Rules for NODES:
+    - "id": unique string.
+    - "label": Name of the Step (e.g., "Setup Repo", "Auth API", "Dashboard UI").
+    - "type": categorize into: "planning", "setup", "frontend", "backend", "database", "deployment", "testing".
+    - "data": { 
+          "label": "Same as label",
+          "details": "A detailed explanation of what needs to be done in this step. Be prescriptive.",
+          "technologies": "Comma separated list of recommended libs/tools (e.g., React, Tailwind, Firebase)."
+      }
+    
+    Rules for EDGES:
+    - Connect the steps linearly from Start to Finish to show the dependency flow.
+    - "label": (optional) transition action.
+    - "animated": true.
+    
+    Focus on value-add steps. Group logical units. The roadmap should look like a guide for a developer.
+  `;
+
+  const result = await model.generateContent(prompt);
+  const rawResponse = result.response.text();
+  const cleanJson = rawResponse.replace(/```json|```/g, "").trim();
+  return JSON.parse(cleanJson);
+}
+
+export async function modifyDesignMap(currentMap, userPrompt) {
+  const prompt = `
+    You are an expert Senior Technical Project Manager and Architect. 
+    You have an existing project roadmap in JSON format. The user wants to modify it.
+    
+    Existing Roadmap:
+    ${JSON.stringify(currentMap, null, 2)}
+    
+    User Request: ${userPrompt}
+    
+    Please update the JSON roadmap to incorporate the user's request. Add new nodes/edges, or modify/remove existing ones as needed to fulfill the request. Maintain the linear or branching flow appropriately.
+    
+    Return STRICT JSON format ONLY. 
+    Structure: { "nodes": [], "edges": [] }
+    
+    Rules for NODES:
+    - "id": unique string.
+    - "label": Name of the Step
+    - "type": categorize into: "planning", "setup", "frontend", "backend", "database", "deployment", "testing".
+    - "data": { "label": "Same as label", "details": "Detailed explanation", "technologies": "Comma separated list" }
+    
+    Rules for EDGES:
+    - Connecting steps accurately to show dependencies.
+    - "animated": true.
+  `;
+
+  const result = await model.generateContent(prompt);
+  const rawResponse = result.response.text();
+  const cleanJson = rawResponse.replace(/```json|```/g, "").trim();
+  return JSON.parse(cleanJson);
 }

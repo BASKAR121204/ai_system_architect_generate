@@ -1,4 +1,31 @@
 import React, { useState, useRef, useEffect } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+const TypewriterMessage = ({ text }) => {
+    const [displayedText, setDisplayedText] = useState('');
+    
+    useEffect(() => {
+        let i = 0;
+        const timer = setInterval(() => {
+            if (i < text.length) {
+                setDisplayedText(prev => prev + text.charAt(i));
+                i++;
+            } else {
+                clearInterval(timer);
+            }
+        }, 15);
+        return () => clearInterval(timer);
+    }, [text]);
+
+    return (
+        <div className="markdown-body">
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {displayedText}
+            </ReactMarkdown>
+        </div>
+    );
+};
 
 export default function Sidebar({ node, isOpen, onClose, onChat }) {
     const [input, setInput] = useState('');
@@ -95,13 +122,25 @@ export default function Sidebar({ node, isOpen, onClose, onChat }) {
                         )}
                         {history.map((msg, idx) => (
                             <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${msg.role === 'user'
+                                <div className={`max-w-[85%] overflow-x-auto rounded-2xl px-4 py-2.5 text-sm ${msg.role === 'user'
                                         ? 'bg-blue-600 text-white rounded-br-none'
                                         : msg.role === 'error'
                                             ? 'bg-red-900/50 text-red-200 border border-red-500/30'
                                             : 'bg-slate-700 text-slate-200 rounded-bl-none'
                                     }`}>
-                                    {msg.text}
+                                    {msg.role === 'model' ? (
+                                        idx === history.length - 1 ? (
+                                            <TypewriterMessage text={msg.text} />
+                                        ) : (
+                                            <div className="markdown-body">
+                                                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                    {msg.text}
+                                                </ReactMarkdown>
+                                            </div>
+                                        )
+                                    ) : (
+                                        msg.text
+                                    )}
                                 </div>
                             </div>
                         ))}
